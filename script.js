@@ -1,3 +1,14 @@
+import {
+  formatTemperature,
+  formatWind,
+  formatDateTime,
+  formatTime,
+  getIconForCode,
+  getDescriptionForCode,
+  getHourlyIndex,
+  convertUnits
+} from './weather-utils.mjs';
+
 const searchForm = document.getElementById('searchForm');
 const cityInput = document.getElementById('cityInput');
 const messageArea = document.getElementById('messageArea');
@@ -21,68 +32,6 @@ const STORAGE_KEYS = {
   history: 'weather-dashboard-history',
   theme: 'weather-dashboard-theme',
   units: 'weather-dashboard-units'
-};
-
-const weatherEmojiMap = {
-  0: '☀️',
-  1: '🌤️',
-  2: '⛅',
-  3: '☁️',
-  45: '🌫️',
-  48: '🌫️',
-  51: '🌧️',
-  53: '🌧️',
-  55: '🌧️',
-  56: '🌧️',
-  57: '🌧️',
-  61: '🌦️',
-  63: '🌧️',
-  65: '🌧️',
-  66: '🌧️',
-  67: '🌧️',
-  71: '🌨️',
-  73: '🌨️',
-  75: '🌨️',
-  77: '🌨️',
-  80: '🌧️',
-  81: '🌧️',
-  82: '⛈️',
-  85: '🌨️',
-  86: '🌨️',
-  95: '⛈️',
-  96: '🌩️',
-  99: '🌩️'
-};
-
-const weatherDescriptions = {
-  0: 'Clear sky',
-  1: 'Mainly clear',
-  2: 'Partly cloudy',
-  3: 'Overcast',
-  45: 'Fog',
-  48: 'Depositing rime fog',
-  51: 'Light drizzle',
-  53: 'Moderate drizzle',
-  55: 'Dense drizzle',
-  56: 'Freezing drizzle',
-  57: 'Heavy freezing drizzle',
-  61: 'Slight rain',
-  63: 'Moderate rain',
-  65: 'Heavy rain',
-  66: 'Freezing rain',
-  67: 'Heavy freezing rain',
-  71: 'Slight snow',
-  73: 'Moderate snow',
-  75: 'Heavy snow',
-  77: 'Snow grains',
-  80: 'Rain showers',
-  81: 'Moderate showers',
-  82: 'Violent showers',
-  85: 'Slight snow showers',
-  86: 'Heavy snow showers',
-  95: 'Thunderstorm',
-  96: 'Thunderstorm with hail',
-  99: 'Thunderstorm with heavy hail'
 };
 
 let currentData = null;
@@ -142,71 +91,6 @@ async function getWeather(lat, lon, timezone) {
   return response.json();
 }
 
-function getIconForCode(code) {
-  return weatherEmojiMap[code] || '❆';
-}
-
-function getDescriptionForCode(code) {
-  return weatherDescriptions[code] || 'Weather data unavailable';
-}
-
-function formatTemperature(value) {
-  return `${Math.round(value)}°${currentUnits === 'metric' ? 'C' : 'F'}`;
-}
-
-function formatWind(speed) {
-  return `${Math.round(speed)} ${currentUnits === 'metric' ? 'km/h' : 'mph'}`;
-}
-
-function formatDateTime(dateString, timezone) {
-  const date = new Date(dateString);
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: timezone
-  }).format(date);
-}
-
-function formatTime(dateString, timezone) {
-  const date = new Date(dateString);
-  return new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: timezone
-  }).format(date);
-}
-
-function getHourlyIndex(hourly, time) {
-  return hourly?.time?.indexOf(time) ?? 0;
-}
-
-function convertUnits(weather) {
-  if (!weather) return weather;
-  if (currentUnits === 'imperial') {
-    return {
-      ...weather,
-      current_weather: {
-        ...weather.current_weather,
-        temperature: weather.current_weather.temperature * 9 / 5 + 32,
-        windspeed: weather.current_weather.windspeed / 1.609,
-        apparent_temperature: weather.current_weather.apparent_temperature !== undefined
-          ? weather.current_weather.apparent_temperature * 9 / 5 + 32
-          : undefined
-      },
-      daily: {
-        ...weather.daily,
-        temperature_2m_max: weather.daily.temperature_2m_max.map((value) => value * 9 / 5 + 32),
-        temperature_2m_min: weather.daily.temperature_2m_min.map((value) => value * 9 / 5 + 32)
-      }
-    };
-  }
-
-  return weather;
-}
-
 function renderCurrentWeather(location, weather) {
   const current = weather.current_weather;
   const weatherCode = current.weathercode;
@@ -221,11 +105,11 @@ function renderCurrentWeather(location, weather) {
   weatherCity.textContent = `${location.name}, ${location.country || ''}`.trim();
   weatherDate.textContent = formatDateTime(current.time, weather.timezone);
   weatherIcon.textContent = icon;
-  weatherTemp.textContent = formatTemperature(current.temperature);
+  weatherTemp.textContent = formatTemperature(current.temperature, currentUnits);
   weatherCondition.textContent = description;
-  weatherFeels.textContent = formatTemperature(feelsTemp);
+  weatherFeels.textContent = formatTemperature(feelsTemp, currentUnits);
   weatherHumidity.textContent = humidityValue !== undefined ? `${Math.round(humidityValue)}%` : '–';
-  weatherWind.textContent = formatWind(current.windspeed);
+  weatherWind.textContent = formatWind(current.windspeed, currentUnits);
   weatherSunrise.textContent = formatTime(weather.daily.sunrise[0], weather.timezone);
   weatherSunset.textContent = formatTime(weather.daily.sunset[0], weather.timezone);
 }
@@ -250,7 +134,7 @@ function renderForecast(weather) {
     forecastCard.innerHTML = `
       <p>${dayName}</p>
       <div class="forecast-icon">${icon}</div>
-      <strong>${formatTemperature(item.max)} / ${formatTemperature(item.min)}</strong>
+      <strong>${formatTemperature(item.max, currentUnits)} / ${formatTemperature(item.min, currentUnits)}</strong>
       <p>${description}</p>
     `;
     forecastContainer.appendChild(forecastCard);
@@ -297,7 +181,7 @@ function applyUnits(units) {
 }
 
 function updateRenderedWeather(payload) {
-  const converted = convertUnits(payload.weather);
+  const converted = convertUnits(payload.weather, currentUnits);
   renderCurrentWeather(payload.location, converted);
   renderForecast(converted);
   weatherContent.classList.remove('hidden');
