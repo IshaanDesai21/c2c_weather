@@ -1,14 +1,3 @@
-import {
-  formatTemperature,
-  formatWind,
-  formatDateTime,
-  formatTime,
-  getIconForCode,
-  getDescriptionForCode,
-  getHourlyIndex,
-  convertUnits
-} from './weather-utils.mjs';
-
 const searchForm = document.getElementById('searchForm');
 const cityInput = document.getElementById('cityInput');
 const messageArea = document.getElementById('messageArea');
