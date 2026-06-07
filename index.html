@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <p class="eyebrow">Weather Dashboard</p>
+        <h1>Search any city for live conditions</h1>
+      </div>
+      <div class="toggles">
+        <button id="unitToggle" class="toggle-btn" type="button" aria-label="Toggle temperature units">°C</button>
+        <button id="themeToggle" class="toggle-btn" type="button" aria-label="Toggle dark mode">Dark</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="search-panel card">
+        <form id="searchForm" class="search-form" novalidate>
+          <label class="search-label" for="cityInput">City name</label>
+          <div class="search-input-group">
+            <input id="cityInput" name="city" type="text" placeholder="e.g. San Francisco" autocomplete="off" />
+            <button id="searchButton" type="submit">Search</button>
+          </div>
+        </form>
+
+        <div id="messageArea" class="message-area" role="status" aria-live="polite"></div>
+
+        <div class="history-panel">
+          <h2>Recent searches</h2>
+          <ul id="searchHistory" class="history-list"></ul>
+        </div>
+      </section>
+
+      <section id="weatherContent" class="weather-content hidden">
+        <article class="current-weather card">
+          <div class="current-header">
+            <div>
+              <p id="weatherCity" class="city-name"></p>
+              <p id="weatherDate" class="weather-date"></p>
+            </div>
+            <div id="weatherIcon" class="weather-icon" aria-hidden="true"></div>
+          </div>
+
+          <div class="weather-summary">
+            <div class="temperature-block">
+              <p id="weatherTemp" class="temperature"></p>
+              <p id="weatherCondition" class="condition"></p>
+            </div>
+            <div class="details-grid">
+              <div class="detail-item"><span>Feels like</span><strong id="weatherFeels"></strong></div>
+              <div class="detail-item"><span>Humidity</span><strong id="weatherHumidity"></strong></div>
+              <div class="detail-item"><span>Wind</span><strong id="weatherWind"></strong></div>
+              <div class="detail-item"><span>Sunrise</span><strong id="weatherSunrise"></strong></div>
+              <div class="detail-item"><span>Sunset</span><strong id="weatherSunset"></strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="forecast-card card">
+          <h2>5-Day Forecast</h2>
+          <div id="forecastContainer" class="forecast-grid"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
